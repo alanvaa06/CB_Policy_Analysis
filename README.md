@@ -1,11 +1,54 @@
+<div align="center">
+
 # CB_Policy_Analysis
 
 ### Does the Fed's *wording* tell you anything about interest rates that its *decision* doesn't?
 
-A research-grade, look-ahead-safe pipeline for **Federal Reserve / FOMC policy-text analysis**. It scores the monetary-policy stance of every FOMC statement (1999–present) and tests, out-of-sample, whether that text carries information for market interest rates **beyond the policy surprise already priced in**. It then repackages the machinery that answers that question as a live, transparent **FOMC Statement Tracker**.
+**A research-grade, look-ahead-safe pipeline for FOMC policy-text analysis, plus a live FOMC Statement Tracker.**
 
-**Live dashboard:** https://alanvaa06.github.io/CB_Policy_Analysis/
-**Stack:** Python ≥3.11 · pandas / statsmodels · pytest (131 tests, offline) · Plotly. Research-grade — *not* a trading signal.
+[![Live dashboard](https://img.shields.io/badge/live-FOMC%20Statement%20Tracker-0a66c2?logo=githubpages&logoColor=white)](https://alanvaa06.github.io/CB_Policy_Analysis/)
+[![Publish FOMC monitor dashboard](https://github.com/alanvaa06/CB_Policy_Analysis/actions/workflows/pages.yml/badge.svg)](https://github.com/alanvaa06/CB_Policy_Analysis/actions/workflows/pages.yml)
+![Python](https://img.shields.io/badge/python-3.11%2B-3776ab?logo=python&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-2.x-150458?logo=pandas&logoColor=white)
+![statsmodels](https://img.shields.io/badge/statsmodels-0.14%2B-4b8bbe)
+![Plotly](https://img.shields.io/badge/Plotly-dashboard-3f4f75?logo=plotly&logoColor=white)
+![pytest](https://img.shields.io/badge/tests-pytest%20(offline)-0a9edc?logo=pytest&logoColor=white)
+
+[Abstract](#abstract) · [Findings](#4-findings) · [Tracker](#5-from-a-null-result-to-a-descriptive-tool--the-fomc-statement-tracker) · [Reproduce](#7-reproducibility) · [Layout](#8-repository-layout)
+
+</div>
+
+---
+
+It scores the monetary-policy stance of every FOMC statement (1999–present) and tests, out-of-sample, whether that text carries information for market interest rates **beyond the policy surprise already priced in**. It then repackages the machinery that answers that question as a live, transparent **FOMC Statement Tracker**.
+
+> **Research-grade — *not* a trading signal.** The predictive verdict is a rigorously established null; the tracker is descriptive.
+
+### At a glance
+
+| | |
+|---|---|
+| **Corpus** | 226 scored FOMC post-meeting statements, 1999-05 → present |
+| **Tone measures** | Document-mixed stance index · FOMC-RoBERTa · transparent hawk/dove lexicon |
+| **Control** | Bauer–Swanson orthogonalized policy surprise (`MPS_ORTH`) |
+| **Targets** | FRED `DGS1`, `DGS2` at h = 1 / 5 / 22 days |
+| **Verdict** | No robust marginal out-of-sample information beyond the rate surprise |
+| **Live output** | [FOMC Statement Tracker](https://alanvaa06.github.io/CB_Policy_Analysis/) — redline, themes, change magnitude, communication style |
+| **Stack** | Python ≥3.11 · pandas / statsmodels · pytest (offline suite) · Plotly |
+
+### How it fits together
+
+```mermaid
+flowchart LR
+    A["FOMC statements<br/>(federalreserve.gov)"] --> C["Stance scorers<br/>RoBERTa · lexicon"]
+    B["Bauer–Swanson surprise<br/>+ FRED DGS1/DGS2"] --> D["Leak-safe aligner"]
+    C --> D
+    D --> E["Walk-forward OOS<br/>nested ΔR² · event study"]
+    E -->|"verdict"| F["docs/results/"]
+    C --> G["cbp.monitor<br/>score · redline · metrics"]
+    G -->|"committed data"| H["data/monitor/"]
+    H -->|"pages.yml"| I["GitHub Pages dashboard"]
+```
 
 ---
 
@@ -96,6 +139,8 @@ The transparent stance measures are retained for continuity, in context and with
 
 ## 7. Reproducibility
 
+**Configuration.** The research modes read `FRED_API_KEY` from the environment (see [`.env.example`](.env.example)); the gated FOMC-RoBERTa run also needs a Hugging Face gated-repo token. The torch-free tracker rebuild needs neither.
+
 ```bash
 pip install -e ".[dev]"              # core + tests
 pip install -e ".[dev,site]"         # + Plotly dashboard render (torch-free)
@@ -151,3 +196,12 @@ tests/           pytest suite (TDD; offline — never imports torch/transformers
 ```
 
 Durable project context lives in `docs/context/` (`memory.md`, `lessons.md`, `todo.md`, `results.md`, `sesion-log.md`) — read on demand. Product specs in `docs/prd/`, implementation plans in `docs/plans/`, verdicts in `docs/results/`. See `CLAUDE.md` for conventions.
+
+
+---
+
+<div align="center">
+
+**Author:** Alan Vazquez, CFA ([@alanvaa06](https://github.com/alanvaa06))
+
+</div>
